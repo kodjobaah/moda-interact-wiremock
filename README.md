@@ -13,7 +13,7 @@ Use WireMock to stand in for the Woo Marketplace Billing API. The Docker stack a
 | Credit top-up                   | Select a pack and approve                                         | The corresponding purchased credits appear once in purchase history. Repeat for each pack you want to show.                           |
 | Webhook replay                  | Run the operator's replay action                                  | The same signed event arrives again. Credits and allowances are not granted twice.                                                    |
 | Pause or renew                  | Run pause or renew                                                | Failed payment evidence pauses the subscription. Renewal has a new completed payment and coverage window.                             |
-| Cancel or return to Free        | Cancel in WordPress, deliver cancel, then term-end                | Cancellation preserves prepaid coverage. Term-end closes it.                                                                          |
+| Cancel or return to Free        | Cancel in WordPress, then deliver term-end after prepaid coverage | The fixture sends the cancellation webhook automatically. Term-end closes the prepaid coverage.                                        |
 | Refund                          | Prepare the mock charge refund in Moda Admin, then deliver refund | The held credits are settled after the signed refund event. The Woo Orders and vendor refund screens are outside this fixture.        |
 | Provider authentication failure | Call the local provider with an incorrect mock credential         | The simulator returns Woo-shaped HTTP 401 without creating a contract.                                                                |
 
@@ -48,7 +48,7 @@ curl --fail-with-body --user 'YOUR_MOCK_API_KEY' -X POST \
   http://localhost:8091/contracts/CONTRACT_ID/replay
 ```
 
-Replace `replay` with `pause`, `renew`, `cancel`, `term-end` or `refund` for the selected contract. For cancel, cancel in WordPress first and let the API command complete. For renewal or prepaid expiry, wait until the mock coverage boundary. `MOCK_TERM_SECONDS` can be set to a shorter value before creating the subscription for those tests. For a credit refund, prepare the refund against the mock purchase in Moda Admin before sending provider confirmation.
+Replace `replay` with `pause`, `renew`, `cancel`, `term-end` or `refund` for the selected contract. Use the operator's `cancel` action to retry a failed automatic cancellation webhook. For renewal or prepaid expiry, wait until the mock coverage boundary. `MOCK_TERM_SECONDS` can be set to a shorter value before creating the subscription for those tests. For a credit refund, prepare the refund against the mock purchase in Moda Admin before sending provider confirmation.
 
 Every callback signs the exact request body with HMAC-SHA256 and includes the Woo topic and signature headers. A delivery failure leaves the same event available for a retry. A replay sends the last accepted body again. HTTP 204 indicates that the receiver took the event. Check the billing UI separately after the worker runs to confirm the expected state change.
 

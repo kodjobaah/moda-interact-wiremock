@@ -245,6 +245,9 @@ async function provider(request, response, path, [, resource, contractId]) {
     } finally {
       busy.delete(contractId);
     }
+    void deliver(contractId, "cancel").catch((error) => {
+      console.warn("Mock cancellation webhook delivery failed", error.message);
+    });
     return;
   }
   if (request.method !== "POST") throw new HttpError(405, "Unsupported method");
