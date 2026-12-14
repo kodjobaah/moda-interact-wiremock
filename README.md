@@ -52,12 +52,17 @@ Replace `replay` with `pause`, `renew`, `cancel`, `term-end` or `refund` for the
 
 Every callback signs the exact request body with HMAC-SHA256 and includes the Woo topic and signature headers. A delivery failure leaves the same event available for a retry. A replay sends the last accepted body again. HTTP 204 indicates that the receiver took the event. Check the billing UI separately after the worker runs to confirm the expected state change.
 
-## Production integration prerequisites
+## Configure the Moda billing endpoint
 
-The current production API and plugin do not connect to this fixture yet. Opening the tunnel does not activate a replacement provider.
+On a test deployment running the Admin and API endpoint configuration changes:
 
-- The API's sandbox and production settings select fixed Woo hosts. Add a server-side provider override bound to the verified installation ID for `woo-test.modainteract.com`. Use separate mock credentials and a fixed HTTPS mock origin. Persist enough routing evidence to keep mock provider references away from the real provider after the override is removed.
-- The API's recurring and credit checkout validators, the WordPress PHP response validator, and the JavaScript confirmation validator all require official Woo hosts today. The test store needs the matching exact mock confirmation origin and path enabled through trusted configuration.
+1. Set `WOO_BILLING_WIREMOCK_ORIGIN` on the API deployment to the same HTTPS origin as the fixture's `MOCK_PUBLIC_ORIGIN`.
+2. Set `WOO_BILLING_WIREMOCK_API_KEY` and `WOO_BILLING_WIREMOCK_API_SECRET` on the API to match the fixture's `MOCK_API_KEY` and `MOCK_API_SECRET`.
+3. In Admin's **WooCommerce billing environment** card, select **sandbox**, set **WireMock billing endpoint** to the configured origin followed by `/wp-json/wccom/billing/1.0/`, and save. This routes outbound billing commands for the test deployment. Clearing the endpoint restores the WooCommerce sandbox.
+
+The browser approval and webhook path also requires these integration steps for `woo-test.modainteract.com`:
+
+- The API's recurring and credit checkout validators, the WordPress PHP response validator, and the JavaScript confirmation validator require official Woo hosts. The test store needs the matching exact mock confirmation origin and path enabled through trusted configuration.
 - Route signed mock callbacks through a dedicated mock receiver or equivalent explicit verification path. It must authenticate the fixture key, correlate the mock contract to the test installation's billing operation, and persist receipts for the normal worker only after that check. The UUID prefix in this fixture is a debugging marker.
 - Keep a separate cleanup procedure for simulated purchases, refunds and subscription state on the test tenant. The Docker service has no production database access.
 
