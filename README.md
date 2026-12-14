@@ -21,7 +21,7 @@ Use WireMock to stand in for the Woo Marketplace Billing API. The Docker stack a
 
 From this directory:
 
-1. Copy `.env.example` to `.env`. Supply a fresh mock API key, API secret and webhook secret. These are fixture credentials. Set `MOCK_WEBHOOK_URL` to the authorized receiver that will validate the mock signature. For standalone local checkout tests, this can be a mock receiver on a reachable test endpoint that returns HTTP 204.
+1. Copy `.env.example` to `.env`. Supply a fresh mock API key and API secret. Moda uses that API secret to verify webhook signatures. These are fixture credentials. Set `MOCK_WEBHOOK_URL` to the authorized receiver that will validate the mock signature. For standalone local checkout tests, this can be a mock receiver on a reachable test endpoint that returns HTTP 204.
 2. For the deployed browser, create a [Cloudflare published application route](https://developers.cloudflare.com/tunnel/get-started/#publish-an-application) for a dedicated HTTPS hostname and point it at `http://127.0.0.1:8090`. Set `MOCK_PUBLIC_ORIGIN` to that exact HTTPS origin. Leave `MOCK_STORE_ORIGIN` set to the test storefront origin.
 3. Start the services:
 
@@ -54,17 +54,14 @@ Every callback signs the exact request body with HMAC-SHA256 and includes the Wo
 
 ## Configure the Moda billing endpoint
 
-On a test deployment running the Admin and API endpoint configuration changes:
+On a test deployment with the configurable WooCommerce billing endpoint:
 
-1. Set `WOO_BILLING_WIREMOCK_ORIGIN` on the API deployment to the same HTTPS origin as the fixture's `MOCK_PUBLIC_ORIGIN`.
-2. Set `WOO_BILLING_WIREMOCK_API_KEY` and `WOO_BILLING_WIREMOCK_API_SECRET` on the API to match the fixture's `MOCK_API_KEY` and `MOCK_API_SECRET`.
-3. In Admin's **WooCommerce billing environment** card, select **sandbox**, set **WireMock billing endpoint** to the configured origin followed by `/wp-json/wccom/billing/1.0/`, and save. This routes outbound billing commands for the test deployment. Clearing the endpoint restores the WooCommerce sandbox.
+1. Point `MOCK_WEBHOOK_URL` at Moda's existing WooCommerce billing webhook route, `/v1/billing/webhooks/woocommerce`. Keep `MOCK_WEBHOOK_SECRET` blank when using Moda.
+2. In Admin's **WooCommerce billing credentials** card, enter the fixture's `MOCK_API_KEY` and `MOCK_API_SECRET`.
+3. In **WooCommerce billing environment**, select **sandbox** and set **Sandbox billing API endpoint** to the fixture's public HTTPS origin followed by `/wp-json/wccom/billing/1.0/`. Save the setting.
+4. Open Billing in WordPress and run the same purchase and plan-change actions used for WooCommerce. The confirmation link opens the fixture's approval page and the fixture sends the signed event to the normal billing webhook.
 
-The browser approval and webhook path also requires these integration steps for `woo-test.modainteract.com`:
-
-- The API's recurring and credit checkout validators, the WordPress PHP response validator, and the JavaScript confirmation validator require official Woo hosts. The test store needs the matching exact mock confirmation origin and path enabled through trusted configuration.
-- Route signed mock callbacks through a dedicated mock receiver or equivalent explicit verification path. It must authenticate the fixture key, correlate the mock contract to the test installation's billing operation, and persist receipts for the normal worker only after that check. The UUID prefix in this fixture is a debugging marker.
-- Keep a separate cleanup procedure for simulated purchases, refunds and subscription state on the test tenant. The Docker service has no production database access.
+To return to the WooCommerce sandbox, restore its billing credentials and clear the custom endpoint in Admin. Keep test purchases on a test deployment because the fixture maintains its own contracts.
 
 These fixtures validate Moda-side billing behaviour. Woo-hosted checkout, payment processing, real merchant refund requests and vendor approval still require Woo’s issued sandbox credentials.
 

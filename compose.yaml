@@ -18,7 +18,7 @@ services:
       MOCK_WEBHOOK_URL: ${MOCK_WEBHOOK_URL:?Configure the test webhook URL}
       MOCK_API_KEY: ${MOCK_API_KEY:?Configure the mock API key}
       MOCK_API_SECRET: ${MOCK_API_SECRET:?Configure the mock API secret}
-      MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET:?Configure the mock webhook secret}
+      MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET:-}
       MOCK_TERM_SECONDS: ${MOCK_TERM_SECONDS:-2592000}
       WIREMOCK_ORIGIN: http://wiremock:8080
     ports:
