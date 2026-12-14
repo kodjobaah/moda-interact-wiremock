@@ -1,0 +1,26 @@
+services:
+  wiremock:
+    image: wiremock/wiremock:3.13.2
+    command: ["--disable-request-journal"]
+    volumes:
+      - ./mappings:/home/wiremock/mappings:ro
+  checkout:
+    image: node:24-alpine
+    working_dir: /fixture
+    command: ["node", "server.mjs"]
+    depends_on:
+      - wiremock
+    volumes:
+      - ./:/fixture:ro
+    environment:
+      MOCK_PUBLIC_ORIGIN: ${MOCK_PUBLIC_ORIGIN:?Configure the mock origin}
+      MOCK_STORE_ORIGIN: ${MOCK_STORE_ORIGIN:?Configure the test store origin}
+      MOCK_WEBHOOK_URL: ${MOCK_WEBHOOK_URL:?Configure the test webhook URL}
+      MOCK_API_KEY: ${MOCK_API_KEY:?Configure the mock API key}
+      MOCK_API_SECRET: ${MOCK_API_SECRET:?Configure the mock API secret}
+      MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET:?Configure the mock webhook secret}
+      MOCK_TERM_SECONDS: ${MOCK_TERM_SECONDS:-2592000}
+      WIREMOCK_ORIGIN: http://wiremock:8080
+    ports:
+      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:8091:8091"

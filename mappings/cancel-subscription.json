@@ -1,0 +1,7 @@
+{
+  "request": {
+    "method": "DELETE",
+    "urlPathPattern": "/wp-json/wccom/billing/1\\.0/subscriptions/d3b00000-[a-f0-9-]{27}"
+  },
+  "response": { "status": 204 }
+}
