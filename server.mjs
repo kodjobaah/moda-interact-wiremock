@@ -72,7 +72,10 @@ function send(response, status, content, contentType = "application/json") {
   response.writeHead(status, {
     "content-type": contentType,
     "cache-control": "no-store",
-    "referrer-policy": "no-referrer",
+    // Form POSTs need a real Origin for the checkout's same-origin check.
+    // Send only the origin as the referrer, keeping the checkout token private.
+    "referrer-policy":
+      contentType === "text/html; charset=utf-8" ? "strict-origin" : "no-referrer",
     "x-content-type-options": "nosniff",
     "content-security-policy":
       "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; style-src 'unsafe-inline'",

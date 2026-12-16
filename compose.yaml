@@ -1,7 +1,7 @@
 services:
   wiremock:
     image: wiremock/wiremock:3.13.2
-    command: ["--disable-request-journal"]
+    command: ["--no-request-journal"]
     volumes:
       - ./mappings:/home/wiremock/mappings:ro
   checkout:
